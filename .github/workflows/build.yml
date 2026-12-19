@@ -28,7 +28,9 @@ jobs:
             bc libelf-dev libssl-dev
 
       - name: Setup builder environment
-        run: sudo ./build.sh
+        run: |
+          chmod +x build.sh scripts/*.sh
+          sudo ./build.sh
 
       - name: Download sources
         run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/download.sh"
