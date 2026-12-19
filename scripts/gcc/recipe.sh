@@ -1,0 +1,29 @@
+package_name="gcc"
+package_version="14.2.0"
+package_url="https://ftpmirror.gnu.org/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz"
+
+package_dependencies=(
+    glibc
+    zlib
+    gmp
+    mpfr
+    mpc
+    binutils
+)
+
+package_build_system="autotools"
+package_out_of_tree="true"
+
+package_configure_args=(
+    --prefix=/usr
+    --enable-languages=c,c++
+    --disable-multilib
+    --disable-bootstrap
+    --with-system-zlib
+)
+
+package_make_args=(
+    -j"$JOBS"
+)
+
+package_install_target="install"

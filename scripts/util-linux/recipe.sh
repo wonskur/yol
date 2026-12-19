@@ -1,0 +1,34 @@
+package_name="util-linux"
+package_version="2.40.4"
+package_url="https://cdn.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.4.tar.xz"
+
+package_dependencies=(
+    glibc
+    ncurses
+    zlib
+)
+
+package_build_system="autotools"
+
+package_configure_args=(
+    --prefix=/usr
+    --bindir=/usr/bin
+    --sbindir=/usr/sbin
+    --libdir=/usr/lib
+    --runstatedir=/run
+    --without-python
+    --disable-chfn-chsh
+    --disable-login
+    --disable-nologin
+    --disable-su
+    --disable-setpriv
+    --disable-runuser
+    --disable-pylibmount
+    --disable-static
+)
+
+package_make_args=(
+    -j"$JOBS"
+)
+
+package_install_target="install"
