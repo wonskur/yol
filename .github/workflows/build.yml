@@ -31,21 +31,23 @@ jobs:
         run: |
           chmod +x build.sh scripts/*.sh
           sudo ./build.sh
+          sudo cp -a "$GITHUB_WORKSPACE" /home/builder/yol
+          sudo chown -R builder:builder /home/builder/yol
 
       - name: Download sources
-        run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/download.sh"
+        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/download.sh"
 
       - name: Extract sources
-        run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/extract.sh"
+        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/extract.sh"
 
       - name: Build base system
-        run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/parser.sh"
+        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/parser.sh"
 
       - name: Build rootfs
-        run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/rootfs.sh"
+        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/rootfs.sh"
 
       - name: Build ISO
-        run: sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE' && ./scripts/iso.sh"
+        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/iso.sh"
 
       - name: Upload yol.iso artifact
         uses: actions/upload-artifact@v4
