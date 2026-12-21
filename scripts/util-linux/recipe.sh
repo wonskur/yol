@@ -37,6 +37,8 @@ package_configure_args=(
     --disable-runuser
     --disable-pylibmount
     --disable-liblastlog2
+    --disable-use-tty-group
+    --disable-makeinstall-chown
     --disable-static
 )
 
