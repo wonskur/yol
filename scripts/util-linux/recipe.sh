@@ -4,6 +4,7 @@ package_url="https://cdn.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-
 
 package_dependencies=(
     glibc
+    libxcrypt
     ncurses
     zlib
 )

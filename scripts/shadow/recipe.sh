@@ -4,6 +4,7 @@ package_url="https://github.com/shadow-maint/shadow/releases/download/4.17.3/sha
 
 package_dependencies=(
     glibc
+    libxcrypt
 )
 
 package_build_system="autotools"
