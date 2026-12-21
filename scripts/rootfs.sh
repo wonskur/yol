@@ -51,6 +51,11 @@ cat > "$ROOTFS/etc/hosts" << 'EOF'
 ::1       localhost yol
 EOF
 
+cat > "$ROOTFS/etc/ld.so.conf" << 'EOF'
+/usr/lib
+/usr/lib64
+EOF
+
 # /etc/fstab
 cat > "$ROOTFS/etc/fstab" << 'EOF'
 proc   /proc     proc   nosuid,noexec,nodev 0 0

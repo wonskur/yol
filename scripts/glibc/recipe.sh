@@ -10,6 +10,7 @@ package_build_system="autotools"
 
 package_configure_args=(
     --prefix=/usr
+    --libdir=/usr/lib
     --disable-werror
     --enable-kernel=4.19
     --with-headers="$SYSROOT/usr/include"
