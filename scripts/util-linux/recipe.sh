@@ -11,6 +11,12 @@ package_dependencies=(
 
 package_build_system="autotools"
 
+package_prepare() {
+    # Keep the compound literal intact as an argument to glibc's bsearch macro.
+    sed -i 's/{\.fd = fd,}, local\.iov_base/{.fd = fd}, local.iov_base/' \
+        "$SOURCE_DIR/misc-utils/lsfd.c"
+}
+
 package_configure_args=(
     --prefix=/usr
     --bindir=/usr/bin
