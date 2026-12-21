@@ -10,6 +10,6 @@ package_build_system="custom"
 
 package_build() {
     cd "$SOURCE_DIR"
-    make -j"$JOBS" prefix=/usr lib=lib
-    make prefix=/usr lib=lib DESTDIR="$SYSROOT" install
+    make -j"$JOBS" CC="$CC" prefix=/usr lib=lib
+    make CC="$CC" prefix=/usr lib=lib DESTDIR="$SYSROOT" install
 }

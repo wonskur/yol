@@ -12,6 +12,18 @@ fi
 
 mkdir -p "$BUILD" "$SYSROOT"
 
+configure_target_build() {
+    # Restrict pkg-config to target packages and prefer staged compiler inputs.
+    export PKG_CONFIG_PATH=
+    export PKG_CONFIG_SYSROOT_DIR="$SYSROOT"
+    export PKG_CONFIG_LIBDIR="$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/lib64/pkgconfig:$SYSROOT/usr/share/pkgconfig:$SYSROOT/lib/pkgconfig:$SYSROOT/lib64/pkgconfig"
+
+    local compiler_flags="--sysroot=$SYSROOT -B$SYSROOT/usr/lib/ -B$SYSROOT/usr/lib64/ -B$SYSROOT/lib/ -B$SYSROOT/lib64/"
+    export CC="${CC:-gcc} $compiler_flags"
+    export CXX="${CXX:-g++} $compiler_flags"
+    export LDFLAGS="${LDFLAGS:+$LDFLAGS }-Wl,-rpath-link,$SYSROOT/usr/lib:$SYSROOT/usr/lib64:$SYSROOT/lib:$SYSROOT/lib64"
+}
+
 build_package() (
     local pkg="$1"
     local recipe="$SCRIPT_DIR/scripts/$pkg/recipe.sh"
@@ -50,6 +62,11 @@ build_package() (
         return 1
     fi
 
+    case "$pkg" in
+        linux-headers|glibc|linux) ;; # The bootstrap and kernel tools use the host.
+        *) configure_target_build ;;
+    esac
+
     if declare -F package_prepare >/dev/null; then
         package_prepare
     fi
@@ -63,7 +80,7 @@ build_package() (
     if [[ "${package_build_system:-}" == "custom" ]]; then
         package_build
     elif [[ "${package_build_system:-}" == "meson" ]]; then
-        meson setup "$build_dir" "$SOURCE_DIR" "${package_configure_args[@]}"
+        meson setup "$build_dir" "$SOURCE_DIR" --libdir=lib "${package_configure_args[@]}"
         ninja -C "$build_dir" -j"$JOBS"
         DESTDIR="$SYSROOT" ninja -C "$build_dir" install
     elif [[ "${package_build_system:-}" == "autotools" ]]; then

@@ -14,5 +14,7 @@ package_configure_args=(
     --prefix=/usr
     --buildtype=release
     -Dsystemd=enabled
+    -Dsystemd_system_unitdir=/usr/lib/systemd/system
+    -Dsystemd_user_unitdir=/usr/lib/systemd/user
     -Duser_session=true
 )

@@ -10,6 +10,6 @@ package_build_system="custom"
 
 package_build() {
     cd "$SOURCE_DIR"
-    make -j"$JOBS" NETNS_RUN_DIR=/run/netns
-    make DESTDIR="$SYSROOT" SBINDIR=/usr/sbin install
+    make -j"$JOBS" CC="$CC" NETNS_RUN_DIR=/run/netns
+    make CC="$CC" DESTDIR="$SYSROOT" SBINDIR=/usr/sbin install
 }
