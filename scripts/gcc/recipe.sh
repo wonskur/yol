@@ -1,6 +1,6 @@
 package_name="gcc"
-package_version="14.2.0"
-package_url="https://ftpmirror.gnu.org/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz"
+package_version="14.4.0"
+package_url="https://gcc.gnu.org/pub/gcc/releases/gcc-14.4.0/gcc-14.4.0.tar.xz"
 
 package_dependencies=(
     glibc
