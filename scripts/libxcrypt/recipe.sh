@@ -8,6 +8,12 @@ package_dependencies=(
 
 package_build_system="autotools"
 
+package_prepare() {
+    # Keep the writable output buffer mutable with glibc's typed strchr.
+    sed -i 's/strchr ((const char \*) intbuf->retval/strchr ((char *) intbuf->retval/' \
+        "$SOURCE_DIR/lib/crypt-gost-yescrypt.c"
+}
+
 package_configure_args=(
     --prefix=/usr
     --enable-hashes=strong,glibc
