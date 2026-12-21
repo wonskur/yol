@@ -67,7 +67,7 @@ cd yol
 sudo ./build.sh
 sudo cp -a . /home/builder/yol
 sudo chown -R builder:builder /home/builder/yol
-su - builder
+sudo -iu builder
 cd ~/yol
 ./scripts/download.sh
 ./scripts/extract.sh
