@@ -25,6 +25,7 @@ package_configure_args=(
     --disable-setpriv
     --disable-runuser
     --disable-pylibmount
+    --disable-liblastlog2
     --disable-static
 )
 
