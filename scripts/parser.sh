@@ -12,7 +12,7 @@ fi
 
 mkdir -p "$BUILD" "$SYSROOT"
 
-build_package() {
+build_package() (
     local pkg="$1"
     local recipe="$SCRIPT_DIR/scripts/$pkg/recipe.sh"
     local stamp="$BUILD/.built-$pkg"
@@ -30,22 +30,14 @@ build_package() {
     # Reset package variables before sourcing
     unset package_name package_version package_url package_build_system package_install_target package_out_of_tree
     unset package_dependencies package_configure_args package_make_args
-    unset -f package_build 2>/dev/null || true
+    unset -f package_build package_prepare 2>/dev/null || true
 
-    # First pass to get dependencies
-    SOURCE_DIR=""
     source "$recipe"
 
-    local deps=("${package_dependencies[@]+"${package_dependencies[@]}"}")
-    for dep in "${deps[@]+"${deps[@]}"}"; do
+    local dep
+    for dep in "${package_dependencies[@]}"; do
         build_package "$dep"
     done
-
-    # Re-source after recursive calls so variables aren't overwritten
-    unset package_name package_version package_url package_build_system package_install_target package_out_of_tree
-    unset package_dependencies package_configure_args package_make_args
-    unset -f package_build 2>/dev/null || true
-    source "$recipe"
 
     if [[ "$pkg" == "linux-headers" ]]; then
         SOURCE_DIR="$SOURCES/linux-$package_version"
@@ -58,8 +50,9 @@ build_package() {
         return 1
     fi
 
-    # Re-source once more with SOURCE_DIR set (needed by recipes like bash)
-    source "$recipe"
+    if declare -F package_prepare >/dev/null; then
+        package_prepare
+    fi
 
     echo "Building $package_name ($package_version)"
 
@@ -90,7 +83,7 @@ build_package() {
 
     touch "$stamp"
     echo "Done: $pkg"
-}
+)
 
 base_packages=(
     linux-headers

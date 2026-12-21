@@ -10,11 +10,16 @@ package_build_system="autotools"
 
 package_configure_args=(
     --prefix=/usr
-    --build="$(sh "$SOURCE_DIR/support/config.guess")"
     --host="$TARGET"
     --without-bash-malloc
     --docdir="/usr/share/doc/bash-$package_version"
 )
+
+package_prepare() {
+    local build_triplet
+    build_triplet="$(sh "$SOURCE_DIR/support/config.guess")"
+    package_configure_args+=("--build=$build_triplet")
+}
 
 package_make_args=(
     -j"$JOBS"
