@@ -3,7 +3,7 @@
 declare -A packages=(
     ["linux"]="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.10.tar.xz"
     ["glibc"]="https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
-    ["zlib"]="https://zlib.net/zlib-1.3.1.tar.gz"
+    ["zlib"]="https://zlib.net/fossils/zlib-1.3.1.tar.gz"
     ["gmp"]="https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz"
     ["mpfr"]="https://ftpmirror.gnu.org/mpfr/mpfr-4.2.1.tar.xz"
     ["mpc"]="https://ftpmirror.gnu.org/mpc/mpc-1.3.1.tar.gz"
