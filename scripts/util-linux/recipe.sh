@@ -18,6 +18,11 @@ package_configure_args=(
     --libdir=/usr/lib
     --runstatedir=/run
     --without-python
+    --without-systemd
+    --without-udev
+    --without-cap-ng
+    --without-tinfo
+    --without-readline
     --disable-chfn-chsh
     --disable-login
     --disable-nologin
