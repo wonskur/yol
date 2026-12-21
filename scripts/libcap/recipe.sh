@@ -9,7 +9,8 @@ package_dependencies=(
 package_build_system="custom"
 
 package_build() {
+    local make_args=(CC="$CC" BUILD_CC="$CC_FOR_BUILD" PAM_CAP=no GOLANG=no prefix=/usr lib=lib)
     cd "$SOURCE_DIR"
-    make -j"$JOBS" CC="$CC" prefix=/usr lib=lib
-    make CC="$CC" prefix=/usr lib=lib DESTDIR="$SYSROOT" install
+    make -j"$JOBS" "${make_args[@]}"
+    make "${make_args[@]}" DESTDIR="$SYSROOT" install
 }

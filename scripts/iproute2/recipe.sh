@@ -9,7 +9,8 @@ package_dependencies=(
 package_build_system="custom"
 
 package_build() {
+    local make_args=(CC="$CC" HOSTCC="$CC_FOR_BUILD" NETNS_RUN_DIR=/run/netns)
     cd "$SOURCE_DIR"
-    make -j"$JOBS" CC="$CC" NETNS_RUN_DIR=/run/netns
-    make CC="$CC" DESTDIR="$SYSROOT" SBINDIR=/usr/sbin install
+    make -j"$JOBS" "${make_args[@]}"
+    make "${make_args[@]}" DESTDIR="$SYSROOT" SBINDIR=/usr/sbin install
 }

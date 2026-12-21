@@ -19,6 +19,7 @@ configure_target_build() {
     export PKG_CONFIG_LIBDIR="$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/lib64/pkgconfig:$SYSROOT/usr/share/pkgconfig:$SYSROOT/lib/pkgconfig:$SYSROOT/lib64/pkgconfig"
 
     local compiler_flags="--sysroot=$SYSROOT -B$SYSROOT/usr/lib/ -B$SYSROOT/usr/lib64/ -B$SYSROOT/lib/ -B$SYSROOT/lib64/"
+    export CC_FOR_BUILD="${CC_FOR_BUILD:-${CC:-gcc}}"
     export CC="${CC:-gcc} $compiler_flags"
     export CXX="${CXX:-g++} $compiler_flags"
     export LDFLAGS="${LDFLAGS:+$LDFLAGS }-Wl,-rpath-link,$SYSROOT/usr/lib:$SYSROOT/usr/lib64:$SYSROOT/lib:$SYSROOT/lib64"
