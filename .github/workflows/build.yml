@@ -25,7 +25,7 @@ jobs:
             build-essential bison flex gawk texinfo \
             meson ninja-build python3-jinja2 pkg-config \
             grub-pc-bin grub-common xorriso cpio wget xz-utils \
-            bc libelf-dev libssl-dev
+            bc libelf-dev libssl-dev qemu-system-x86
 
       - name: Setup builder environment
         run: |
@@ -47,11 +47,32 @@ jobs:
         run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/rootfs.sh"
 
       - name: Build ISO
-        run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/iso.sh"
+        run: |
+          sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/iso.sh"
+          sudo install -o "$(id -u)" -g "$(id -g)" -m 0644 /home/builder/distro/yol.iso "$RUNNER_TEMP/yol.iso"
+
+      - name: Check that the ISO boots
+        run: |
+          boot_log="$RUNNER_TEMP/yol-boot.log"
+          timeout 180s qemu-system-x86_64 \
+            -m 4096 -smp 2 -display none -monitor none -serial stdio \
+            -no-reboot -boot d -cdrom "$RUNNER_TEMP/yol.iso" \
+            > "$boot_log" 2>&1 &
+          vm=$!
+          trap 'kill "$vm" 2>/dev/null || true; wait "$vm" 2>/dev/null || true' EXIT
+          while kill -0 "$vm" 2>/dev/null; do
+            if grep -Eq 'Reached target .*(multi-user\.target|Multi-User System)' "$boot_log"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$boot_log"
+          grep -Eq 'Reached target .*(multi-user\.target|Multi-User System)' "$boot_log"
 
       - name: Upload yol.iso artifact
         uses: actions/upload-artifact@v4
         with:
           name: yol-iso
-          path: /home/builder/distro/yol.iso
+          path: ${{ runner.temp }}/yol.iso
+          if-no-files-found: error
           retention-days: 7

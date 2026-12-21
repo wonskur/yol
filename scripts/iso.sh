@@ -43,7 +43,7 @@ set timeout=3
 set default=0
 
 menuentry "YOL Linux" {
-    linux /boot/vmlinuz console=tty0 console=ttyS0,115200
+    linux /boot/vmlinuz console=tty0 console=ttyS0,115200 systemd.show_status=1
     initrd /boot/initramfs.cpio.gz
 }
 EOF
