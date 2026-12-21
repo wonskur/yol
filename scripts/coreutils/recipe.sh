@@ -13,8 +13,7 @@ package_configure_args=(
     --enable-no-install-program=kill,uptime
 )
 
-package_make_args=(
-    -j"$JOBS"
-)
+package_install_args=('run_help2man=$(SHELL) $(srcdir)/man/dummy-man')
+package_make_args=(-j"$JOBS" "${package_install_args[@]}")
 
 package_install_target="install"
