@@ -8,6 +8,11 @@ package_dependencies=(
 
 package_build_system="autotools"
 
+package_prepare() {
+    # GMP 6.3.0's compiler checks still use C17 function declarations.
+    CC+=" -std=gnu17"
+}
+
 package_configure_args=(
     --prefix=/usr
     --enable-cxx
