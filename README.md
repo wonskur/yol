@@ -34,6 +34,7 @@ meson
 ninja
 pkg-config
 gperf
+scdoc
 texinfo
 wget
 curl

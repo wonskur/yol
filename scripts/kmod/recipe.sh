@@ -8,17 +8,13 @@ package_dependencies=(
     xz
 )
 
-package_build_system="autotools"
+package_build_system="meson"
 
 package_configure_args=(
     --prefix=/usr
     --sysconfdir=/etc
-    --with-xz
-    --with-zlib
+    -Dxz=enabled
+    -Dzlib=enabled
+    -Dzstd=disabled
+    -Dopenssl=disabled
 )
-
-package_make_args=(
-    -j"$JOBS"
-)
-
-package_install_target="install"
