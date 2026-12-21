@@ -1,6 +1,6 @@
 package_name="dbus"
 package_version="1.16.2"
-package_url="https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz"
+package_url="https://deb.debian.org/debian/pool/main/d/dbus/dbus_1.16.2.orig.tar.xz"
 
 package_dependencies=(
     glibc

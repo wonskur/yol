@@ -28,6 +28,6 @@ declare -A packages=(
     ["libxcrypt"]="https://github.com/besser82/libxcrypt/releases/download/v4.4.38/libxcrypt-4.4.38.tar.xz"
     ["expat"]="https://github.com/libexpat/libexpat/releases/download/R_2_6_4/expat-2.6.4.tar.xz"
     ["systemd"]="https://github.com/systemd/systemd/archive/v257.3/systemd-257.3.tar.gz"
-    ["dbus"]="https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz"
+    ["dbus"]="https://deb.debian.org/debian/pool/main/d/dbus/dbus_1.16.2.orig.tar.xz"
     ["iproute2"]="https://cdn.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.13.0.tar.xz"
 )
