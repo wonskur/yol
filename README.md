@@ -29,6 +29,11 @@ bison
 flex
 perl
 python3
+python3-jinja2
+meson
+ninja
+pkg-config
+gperf
 texinfo
 wget
 curl
