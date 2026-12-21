@@ -25,7 +25,7 @@ jobs:
             build-essential bison flex gawk texinfo \
             meson ninja-build python3-jinja2 pkg-config gperf scdoc \
             grub-pc-bin grub-common xorriso cpio wget xz-utils \
-            bc libelf-dev libssl-dev qemu-system-x86
+            bc libelf-dev libssl-dev qemu-system-x86 rsync
 
       - name: Setup builder environment
         run: |

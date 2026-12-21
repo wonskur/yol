@@ -9,8 +9,5 @@ package_build_system="custom"
 package_build() {
     cd "$SOURCE_DIR"
     make mrproper
-    make headers
-    find usr/include -type f ! -name '*.h' -delete
-    mkdir -p "$SYSROOT/usr/include"
-    cp -rv usr/include/* "$SYSROOT/usr/include"
+    make -j"$JOBS" INSTALL_HDR_PATH="$SYSROOT/usr" headers_install
 }
