@@ -25,6 +25,8 @@ package_configure_args=(
     --disable-multilib
     --disable-bootstrap
     --with-system-zlib
+    --with-sysroot=/
+    --with-build-sysroot="$SYSROOT"
 )
 
 package_make_args=(
