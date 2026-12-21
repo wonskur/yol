@@ -41,6 +41,40 @@ jobs:
       - name: Extract sources
         run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/extract.sh"
 
+      - name: Identify runner image
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Restore bootstrap cache
+        id: bootstrap-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/yol-bootstrap.tar
+          key: >-
+            yol-bootstrap-v1-ubuntu-24.04-${{ runner.arch }}-${{ steps.runner-image.outputs.version }}-${{
+            hashFiles('build.sh', 'config/*', 'scripts/env.sh', 'scripts/parser.sh',
+            'scripts/linux-headers/recipe.sh', 'scripts/glibc/recipe.sh', 'scripts/zlib/recipe.sh',
+            'scripts/gmp/recipe.sh', 'scripts/mpfr/recipe.sh', 'scripts/mpc/recipe.sh',
+            'scripts/binutils/recipe.sh', 'scripts/gcc/recipe.sh', 'scripts/ncurses/recipe.sh',
+            'scripts/bash/recipe.sh') }}
+
+      - name: Unpack cached bootstrap
+        if: steps.bootstrap-cache.outputs.cache-hit == 'true'
+        run: sudo -u builder -H tar -xpf - -C /home/builder/distro < "$RUNNER_TEMP/yol-bootstrap.tar"
+
+      - name: Build bootstrap
+        if: steps.bootstrap-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo -u builder -H bash -c 'cd /home/builder/yol && ./scripts/parser.sh linux-headers glibc zlib gmp mpfr mpc binutils gcc ncurses bash'
+          sudo -u builder -H bash -c 'cd /home/builder/distro && tar -cf - sysroot build/.built-*' > "$RUNNER_TEMP/yol-bootstrap.tar"
+
+      - name: Save bootstrap cache
+        if: steps.bootstrap-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/yol-bootstrap.tar
+          key: ${{ steps.bootstrap-cache.outputs.cache-primary-key }}
+
       - name: Build base system
         run: sudo -u builder -H bash -c "cd /home/builder/yol && ./scripts/parser.sh"
 
