@@ -8,6 +8,15 @@ package_dependencies=(
 
 package_build_system="autotools"
 
+package_prepare() {
+    # Keep run_tic from replacing the explicit loader command with a native run.
+    local library_path="$SOURCE_DIR/lib:$SYSROOT/lib64:$SYSROOT/usr/lib:$SYSROOT/usr/lib64"
+    package_install_args=(
+        cross_compiling=yes
+        "tic_path=$SYSROOT/lib64/ld-linux-x86-64.so.2 --inhibit-cache --library-path $library_path $SOURCE_DIR/progs/tic"
+    )
+}
+
 package_configure_args=(
     --prefix=/usr
     --mandir=/usr/share/man

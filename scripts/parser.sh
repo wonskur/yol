@@ -49,7 +49,7 @@ build_package() (
 
     # Reset package variables before sourcing
     unset package_name package_version package_url package_build_system package_install_target package_out_of_tree
-    unset package_dependencies package_configure_args package_make_args
+    unset package_dependencies package_configure_args package_make_args package_install_args
     unset -f package_build package_prepare 2>/dev/null || true
 
     source "$recipe"
@@ -100,7 +100,7 @@ build_package() (
             ./configure "${package_configure_args[@]}"
         fi
         make "${package_make_args[@]}"
-        make DESTDIR="$SYSROOT" "${package_install_target:-install}"
+        make DESTDIR="$SYSROOT" "${package_install_args[@]}" "${package_install_target:-install}"
     else
         echo "Unknown build system: ${package_build_system:-none}" >&2
         return 1
