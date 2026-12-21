@@ -12,6 +12,13 @@ fi
 
 mkdir -p "$BUILD" "$SYSROOT"
 
+remove_libtool_archives() {
+    # Installed .la files point at their final prefix outside the sysroot.
+    find "$SYSROOT" -type f -name '*.la' -delete
+}
+
+remove_libtool_archives
+
 configure_target_build() {
     # Restrict pkg-config to target packages and prefer staged compiler inputs.
     export PKG_CONFIG_PATH=
@@ -99,6 +106,7 @@ build_package() (
         return 1
     fi
 
+    remove_libtool_archives
     touch "$stamp"
     echo "Done: $pkg"
 )
