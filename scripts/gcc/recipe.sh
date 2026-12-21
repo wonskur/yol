@@ -14,6 +14,11 @@ package_dependencies=(
 package_build_system="autotools"
 package_out_of_tree="true"
 
+package_prepare() {
+    # GCC 14's bundled libcody expects UTF-8 literals to have type char.
+    CXX+=" -std=gnu++17"
+}
+
 package_configure_args=(
     --prefix=/usr
     --enable-languages=c,c++
