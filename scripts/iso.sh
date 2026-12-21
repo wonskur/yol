@@ -28,7 +28,7 @@ fi
 echo "Packing initramfs"
 (
     cd "$ROOTFS"
-    find . -print0 | cpio --null -ov --format=newc | gzip -9 > "$INITRAMFS"
+    find . -print0 | cpio --null -o --format=newc --owner=0:0 | gzip -9 > "$INITRAMFS"
 )
 
 echo "Preparing ISO layout"
