@@ -60,11 +60,16 @@ cd yol
 
 ```bash
 sudo ./build.sh
+sudo cp -a . /home/builder/yol
+sudo chown -R builder:builder /home/builder/yol
 su - builder
+cd ~/yol
 ./scripts/download.sh
 ./scripts/extract.sh
 ./scripts/parser.sh
 ./scripts/rootfs.sh
-./iso.sh
+./scripts/iso.sh
 ```
+
+The ISO is written to `~/distro/yol.iso` in the builder's home directory.
 
