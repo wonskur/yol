@@ -13,6 +13,7 @@ package_configure_args=(
     --prefix=/usr
     --sysconfdir=/etc
     --disable-static
+    --without-libbsd
     --with-group-name-max-length=32
 )
 
