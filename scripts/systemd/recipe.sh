@@ -14,6 +14,12 @@ package_dependencies=(
 
 package_build_system="meson"
 
+package_prepare() {
+    # Skip running target systemd binaries on the host when interface export is disabled.
+    sed -i "s/command : \[export_dbus_interfaces_py/build_by_default : dbus_interfaces_dir != 'no',\n                &/" \
+        "$SOURCE_DIR/meson.build"
+}
+
 package_configure_args=(
     --prefix=/usr
     --buildtype=release
@@ -28,6 +34,7 @@ package_configure_args=(
     -Dman=disabled
     -Dmode=release
     -Dpam=disabled
+    -Ddbus-interfaces-dir=no
     # Avoid Meson falling back to CMake and picking up host libssl-dev (-I/usr/include).
     -Dopenssl=disabled
 )
