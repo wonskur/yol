@@ -11,6 +11,7 @@ bash
 git
 gcc
 g++
+go
 make
 binutils
 coreutils

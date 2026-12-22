@@ -132,6 +132,7 @@ base_packages=(
     tar
     gzip
     xz
+    zstd
     kmod
     e2fsprogs
     shadow

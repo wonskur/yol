@@ -21,6 +21,7 @@ declare -A packages=(
     ["tar"]="https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz"
     ["gzip"]="https://ftpmirror.gnu.org/gzip/gzip-1.13.tar.xz"
     ["xz"]="https://github.com/tukaani-project/xz/releases/download/v5.6.4/xz-5.6.4.tar.xz"
+    ["zstd"]="https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
     ["kmod"]="https://cdn.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.tar.xz"
     ["e2fsprogs"]="https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.2/e2fsprogs-1.47.2.tar.gz"
     ["shadow"]="https://github.com/shadow-maint/shadow/releases/download/4.17.3/shadow-4.17.3.tar.xz"

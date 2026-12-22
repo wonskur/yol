@@ -64,6 +64,15 @@ PY
 echo "Rootfs size after stripping:"
 du -sh "$ROOTFS"
 
+# Build yolpkg after stripping so GNU strip does not touch the Go binary.
+if [[ -d "$SCRIPT_DIR/yolpkg" ]]; then
+    echo "Building yolpkg"
+    (
+        cd "$SCRIPT_DIR/yolpkg"
+        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$ROOTFS/usr/bin/yol" .
+    )
+fi
+
 # Basic symlinks
 ln -sf /usr/bin/bash "$ROOTFS/bin/sh"
 ln -sf /usr/bin/bash "$ROOTFS/bin/bash"
