@@ -28,4 +28,6 @@ package_configure_args=(
     -Dman=disabled
     -Dmode=release
     -Dpam=disabled
+    # Avoid Meson falling back to CMake and picking up host libssl-dev (-I/usr/include).
+    -Dopenssl=disabled
 )
