@@ -23,6 +23,47 @@ chmod 0700 "$ROOTFS/root"
 # Copy sysroot into rootfs
 cp -a "$SYSROOT"/* "$ROOTFS"/
 
+# Strip debug symbols from the rootfs copy so the initramfs fits in RAM and packs faster.
+echo "Rootfs size before stripping:"
+du -sh "$ROOTFS"
+du -xhd2 "$ROOTFS" | sort -hr | head -n 15
+python3 - "$ROOTFS" << 'PY'
+import os
+import stat
+import subprocess
+import sys
+
+rootfs = sys.argv[1]
+stripped = 0
+for dirpath, _, filenames in os.walk(rootfs):
+    for name in filenames:
+        path = os.path.join(dirpath, name)
+        try:
+            st = os.lstat(path)
+        except OSError:
+            continue
+        if not stat.S_ISREG(st.st_mode) or (st.st_mode & 0o6000):
+            continue
+        try:
+            with open(path, "rb") as f:
+                magic = f.read(8)
+        except OSError:
+            continue
+        if not (magic.startswith(b"\x7fELF") or magic == b"!<arch>\n"):
+            continue
+        res = subprocess.run(
+            ["strip", "--strip-debug", path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if res.returncode == 0:
+            os.chmod(path, stat.S_IMODE(st.st_mode))
+            stripped += 1
+print(f"Stripped debug symbols from {stripped} files")
+PY
+echo "Rootfs size after stripping:"
+du -sh "$ROOTFS"
+
 # Basic symlinks
 ln -sf /usr/bin/bash "$ROOTFS/bin/sh"
 ln -sf /usr/bin/bash "$ROOTFS/bin/bash"
