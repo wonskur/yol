@@ -30,6 +30,12 @@ download_candidates() {
         https://ftp.gnu.org/gnu/*)
             printf 'https://mirrors.kernel.org/gnu/%s\n' "${url#https://ftp.gnu.org/gnu/}"
             ;;
+        https://zlib.net/fossils/zlib-*.tar.gz)
+            local fname="${url##*/}"
+            local ver="${fname#zlib-}"
+            ver="${ver%.tar.gz}"
+            printf 'https://github.com/madler/zlib/releases/download/v%s/%s\n' "$ver" "$fname"
+            ;;
     esac
     printf '%s\n' "$url"
 }
