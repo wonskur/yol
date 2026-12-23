@@ -73,6 +73,16 @@ if [[ -d "$SCRIPT_DIR/yolpkg" ]]; then
     )
 fi
 
+# Merge /bin, /sbin, and /lib into /usr so systemd finds /sbin/agetty, /sbin/modprobe, etc.
+for dir in bin sbin lib; do
+    if [[ -d "$ROOTFS/$dir" && ! -L "$ROOTFS/$dir" ]]; then
+        mkdir -p "$ROOTFS/usr/$dir"
+        cp -an "$ROOTFS/$dir/." "$ROOTFS/usr/$dir/"
+        rm -rf "$ROOTFS/$dir"
+        ln -s "usr/$dir" "$ROOTFS/$dir"
+    fi
+done
+
 # Basic symlinks
 ln -sf /usr/bin/bash "$ROOTFS/bin/sh"
 ln -sf /usr/bin/bash "$ROOTFS/bin/bash"
@@ -84,6 +94,13 @@ cat > "$ROOTFS/etc/passwd" << 'EOF'
 root:x:0:0:root:/root:/bin/bash
 nobody:x:65534:65534:nobody:/:/bin/false
 EOF
+
+# /etc/shadow (empty root password for initial console login)
+cat > "$ROOTFS/etc/shadow" << 'EOF'
+root::0:0:99999:7:::
+nobody:!:0:0:99999:7:::
+EOF
+chmod 0600 "$ROOTFS/etc/shadow"
 
 # /etc/group
 cat > "$ROOTFS/etc/group" << 'EOF'
