@@ -19,6 +19,8 @@ package_prepare() {
     local build_triplet
     build_triplet="$(sh "$SOURCE_DIR/support/config.guess")"
     package_configure_args+=("--build=$build_triplet")
+    # Force bash to link against target libncursesw instead of host libtermcap/libtinfo.
+    export bash_cv_termcap_lib=libncursesw
 }
 
 package_make_args=(
