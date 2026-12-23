@@ -83,10 +83,9 @@ for dir in bin sbin lib; do
     fi
 done
 
-# Basic symlinks
-ln -sf /usr/bin/bash "$ROOTFS/bin/sh"
-ln -sf /usr/bin/bash "$ROOTFS/bin/bash"
-ln -sf /usr/lib/systemd/systemd "$ROOTFS/sbin/init"
+# Basic symlinks (do not overwrite /usr/bin/bash through the merged /bin symlink)
+ln -sf bash "$ROOTFS/usr/bin/sh"
+ln -sf /usr/lib/systemd/systemd "$ROOTFS/usr/sbin/init"
 ln -sf /usr/lib/systemd/systemd "$ROOTFS/init"
 
 # /etc/passwd
@@ -95,12 +94,30 @@ root:x:0:0:root:/root:/bin/bash
 nobody:x:65534:65534:nobody:/:/bin/false
 EOF
 
-# /etc/shadow (empty root password for initial console login)
+# /etc/shadow (default password for root is "root"; non-zero lastchg avoids forced expiry)
 cat > "$ROOTFS/etc/shadow" << 'EOF'
-root::0:0:99999:7:::
-nobody:!:0:0:99999:7:::
+root:$6$SNTaTL/jWi/MbQ9D$nwB551Ufy7y5uQcui/56xvB3.uDk2pYyglc.u4L1CnwFucEjs8ycYfHSSBht76uLwmVYk8FTyNtWF9LH8ECjQ.:20000:0:99999:7:::
+nobody:!:20000:0:99999:7:::
 EOF
 chmod 0600 "$ROOTFS/etc/shadow"
+
+# Use SHA512 in login.defs because libxcrypt is built without legacy DES.
+if [[ -f "$ROOTFS/etc/login.defs" ]]; then
+    sed -i 's/^#ENCRYPT_METHOD DES$/ENCRYPT_METHOD SHA512/' "$ROOTFS/etc/login.defs"
+fi
+
+cat > "$ROOTFS/etc/shells" << 'EOF'
+/bin/sh
+/bin/bash
+/usr/bin/bash
+EOF
+
+cat > "$ROOTFS/etc/nsswitch.conf" << 'EOF'
+passwd: files
+group: files
+shadow: files
+hosts: files dns
+EOF
 
 # /etc/group
 cat > "$ROOTFS/etc/group" << 'EOF'
@@ -151,5 +168,10 @@ NAME="YOL"
 ID=yol
 PRETTY_NAME="Your Own Linux"
 EOF
+
+# Sanity-check essential merged binaries before packing the ISO.
+test -f "$ROOTFS/usr/bin/bash" && test ! -L "$ROOTFS/usr/bin/bash"
+test -x "$ROOTFS/bin/sh"
+test -x "$ROOTFS/sbin/agetty"
 
 echo "Rootfs ready at $ROOTFS"
