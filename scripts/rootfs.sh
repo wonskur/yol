@@ -154,6 +154,49 @@ EOF
 ln -sf /usr/lib/systemd/system/multi-user.target "$ROOTFS/etc/systemd/system/default.target"
 ln -sf /usr/lib/systemd/system/getty@.service "$ROOTFS/etc/systemd/system/getty.target.wants/getty@tty1.service"
 
+# networking and DNS
+if [[ -f "$ROOTFS/usr/lib/systemd/system/systemd-networkd.service" ]]; then
+    mkdir -p "$ROOTFS/etc/systemd/network"
+    mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
+    mkdir -p "$ROOTFS/etc/systemd/system/sockets.target.wants"
+    cat > "$ROOTFS/etc/systemd/network/20-wired.network" << 'EOF'
+[Match]
+Name=en* eth*
+
+[Network]
+DHCP=yes
+EOF
+    ln -sf /usr/lib/systemd/system/systemd-networkd.service \
+        "$ROOTFS/etc/systemd/system/multi-user.target.wants/systemd-networkd.service"
+    ln -sf /usr/lib/systemd/system/systemd-networkd.service \
+        "$ROOTFS/etc/systemd/system/dbus-org.freedesktop.network1.service"
+    if [[ -f "$ROOTFS/usr/lib/systemd/system/systemd-networkd.socket" ]]; then
+        ln -sf /usr/lib/systemd/system/systemd-networkd.socket \
+            "$ROOTFS/etc/systemd/system/sockets.target.wants/systemd-networkd.socket"
+    fi
+fi
+
+if [[ -f "$ROOTFS/usr/lib/systemd/system/systemd-resolved.service" ]]; then
+    mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
+    ln -sf /usr/lib/systemd/system/systemd-resolved.service \
+        "$ROOTFS/etc/systemd/system/multi-user.target.wants/systemd-resolved.service"
+    ln -sf /usr/lib/systemd/system/systemd-resolved.service \
+        "$ROOTFS/etc/systemd/system/dbus-org.freedesktop.resolve1.service"
+    ln -sf ../run/systemd/resolve/stub-resolv.conf "$ROOTFS/etc/resolv.conf"
+fi
+
+# CA certificates for HTTPS clients
+for ca_bundle in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; do
+    if [[ -r "$ca_bundle" ]]; then
+        install -D -m 0644 "$ca_bundle" "$ROOTFS/etc/ssl/certs/ca-certificates.crt"
+        break
+    fi
+done
+if [[ ! -s "$ROOTFS/etc/ssl/certs/ca-certificates.crt" ]]; then
+    echo "CA certificate bundle not found on host" >&2
+    exit 1
+fi
+
 # /etc/profile
 cat > "$ROOTFS/etc/profile" << 'EOF'
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
